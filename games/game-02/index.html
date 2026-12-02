@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d16">
+    <title>Anime Interlocking Jigsaw | College Fest Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-cyan" aria-hidden="true"></div>
+    <div class="ambient ambient-violet" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">CF</span>
+          <span>COLLEGE FEST <span class="brand-muted">/ GAME LAB</span></span>
+        </div>
+        <span class="offline-label"><span></span> OFFLINE READY</span>
+      </header>
+
+      <section id="setup-screen" class="setup-card panel" aria-labelledby="setup-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> MISSION 02 · ANIME ARCHIVE</div>
+        <h1 id="setup-title">Piece by <span>Piece</span></h1>
+        <p class="intro">Rebuild the artwork. Beat the clock. Unlock a little tech trivia.</p>
+
+        <form id="setup-form">
+          <label class="field-label" for="player-name">PLAYER NAME <span class="required">*</span></label>
+          <input id="player-name" name="playerName" type="text" maxlength="24"
+            autocomplete="given-name" placeholder="Enter your name" required>
+
+          <fieldset class="difficulty-field">
+            <legend class="field-label">SELECT DIFFICULTY</legend>
+            <div class="difficulty-options">
+              <label class="mode-option">
+                <input type="radio" name="difficulty" value="easy" checked>
+                <span class="mode-card">
+                  <span class="mode-title">EASY <span>5 × 5</span></span>
+                  <span class="mode-detail">25 pieces · 02:00 · ghost guide</span>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="difficulty" value="medium">
+                <span class="mode-card">
+                  <span class="mode-title">MEDIUM <span>6 × 6</span></span>
+                  <span class="mode-detail">36 pieces · 03:00 · no ghost</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="poster-heading">
+            <span class="field-label">CHOOSE YOUR ARTWORK</span>
+            <button id="randomize-button" class="text-button" type="button">Randomize <span aria-hidden="true">⤨</span></button>
+          </div>
+          <div id="poster-options" class="poster-options" role="radiogroup" aria-label="Anime poster"></div>
+          <p id="setup-message" class="setup-message" role="status" aria-live="polite"></p>
+
+          <button class="button button-primary start-button" type="submit">
+            <span>Start mission</span><span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <div class="setup-footer"><span>LOCAL SESSION</span><span>NO ACCOUNT REQUIRED</span></div>
+      </section>
+
+      <section id="game-screen" class="game-screen" hidden>
+        <header class="game-topbar panel">
+          <div class="game-identity">
+            <div class="game-icon" aria-hidden="true">✦</div>
+            <div>
+              <div class="eyebrow">MISSION 02 <span class="brand-muted">/ ARTIFACT ASSEMBLY</span></div>
+              <h1>Anime Interlocking Jigsaw</h1>
+            </div>
+          </div>
+          <div class="telemetry">
+            <div class="telemetry-item player-telemetry">
+              <span class="metric-label">PLAYER</span><strong id="current-player">—</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="metric-label">MODE</span><strong id="current-mode" class="mode-badge">EASY · 5×5</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="metric-label">TIME LEFT</span><strong id="timer" class="mono timer-value">02:00</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="metric-label">SCORE</span><strong id="score" class="score-value mono">0000</strong>
+            </div>
+            <div class="reference-preview">
+              <span class="metric-label">REFERENCE</span>
+              <img id="reference-image" src="" alt="Selected poster reference">
+            </div>
+            <button id="leaderboard-toggle" class="button button-quiet leaderboard-toggle" type="button"
+              aria-expanded="false" aria-controls="leaderboard-panel">Leaderboard <span aria-hidden="true">↗</span></button>
+          </div>
+        </header>
+
+        <div class="game-layout">
+          <section class="workspace panel" aria-label="Jigsaw workspace">
+            <div class="workspace-heading">
+              <div>
+                <div class="eyebrow"><span class="status-dot"></span> LIVE SESSION <span id="poster-title" class="poster-title"></span></div>
+                <h2>Reconstruct the scene</h2>
+              </div>
+              <div id="progress-label" class="progress-label">0 / 25 PLACED</div>
+            </div>
+
+            <div class="puzzle-layout">
+              <div class="board-column">
+                <div class="board-heading"><span class="subheading">ASSEMBLY BOARD</span><span id="board-assist" class="assist-label">GHOST GUIDE ON</span></div>
+                <div id="board-stage" class="board-stage">
+                  <canvas id="board-canvas" aria-label="Jigsaw assembly target"></canvas>
+                  <div id="placed-layer" aria-label="Placed puzzle pieces"></div>
+                  <div id="hint-marker" class="hint-marker" hidden aria-hidden="true"></div>
+                </div>
+                <div class="board-actions">
+                  <button id="hint-button" class="button button-secondary" type="button">Hint <span aria-hidden="true">⌁</span></button>
+                  <button id="reset-button" class="button button-quiet" type="button">Reset &amp; reshuffle <span aria-hidden="true">↺</span></button>
+                </div>
+                <p id="live-message" class="live-message" role="status" aria-live="polite"></p>
+              </div>
+
+              <aside class="tray-panel" aria-label="Shuffled puzzle pieces">
+                <div class="tray-heading">
+                  <div><span class="subheading">PIECE TRAY</span><span class="tray-note">Drag pieces onto the artwork</span></div>
+                  <span id="tray-count" class="tray-count">25 PIECES</span>
+                </div>
+                <div id="piece-tray" class="piece-tray"></div>
+              </aside>
+            </div>
+          </section>
+
+          <aside id="leaderboard-panel" class="leaderboard-panel panel" hidden aria-labelledby="leaderboard-title">
+            <div class="leaderboard-heading">
+              <div><div class="eyebrow">LOCAL RECORDS</div><h2 id="leaderboard-title">Top solvers</h2></div>
+              <button id="leaderboard-close" class="icon-button" type="button" aria-label="Close leaderboard">×</button>
+            </div>
+            <p class="panel-note">Saved on this computer only.</p>
+            <div class="leaderboard-columns" aria-hidden="true"><span>RANK / PLAYER</span><span>TIME / SCORE</span></div>
+            <ol id="leaderboard-list" class="leaderboard-list"></ol>
+          </aside>
+        </div>
+        <footer class="game-footer"><span>ANIME INTERLOCKING JIGSAW</span><span>FIND THE CONNECTION.</span></footer>
+      </section>
+    </main>
+
+    <div id="result-modal" class="modal-backdrop" hidden>
+      <section class="result-card panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <button id="result-close" class="icon-button modal-close" type="button" aria-label="Close result">×</button>
+        <div id="result-emblem" class="result-emblem" aria-hidden="true">✦</div>
+        <div id="result-eyebrow" class="eyebrow"><span class="status-dot"></span> MISSION COMPLETE</div>
+        <h2 id="result-title">Brilliant work,<br><span id="result-player">Solver</span>.</h2>
+        <p id="result-intro" class="result-intro">Every piece found its place.</p>
+        <div class="result-stats">
+          <div><span>FINAL SCORE</span><strong id="final-score" class="mono">0</strong></div>
+          <div><span>TIME LEFT</span><strong id="final-time" class="mono">00:00</strong></div>
+          <div><span>LEADERBOARD</span><strong id="final-rank" class="mono">#1</strong></div>
+        </div>
+        <div id="fact-card" class="fact-card">
+          <div class="subheading">DID YOU KNOW? <span>AI &amp; TECH FACT</span></div>
+          <p id="fact-text"></p>
+        </div>
+        <button id="next-student" class="button button-primary start-button" type="button">
+          <span>Play again / next student</span><span aria-hidden="true">↗</span>
+        </button>
+      </section>
+    </div>
+  </body>
+</html>
