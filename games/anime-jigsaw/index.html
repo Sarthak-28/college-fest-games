@@ -45,7 +45,7 @@
                 <input type="radio" name="difficulty" value="medium">
                 <span class="mode-card">
                   <span class="mode-title">MEDIUM <span>6 × 6</span></span>
-                  <span class="mode-detail">36 pieces · 03:00 · no ghost</span>
+                  <span class="mode-detail">36 pieces · 05:00 · no ghost</span>
                 </span>
               </label>
             </div>
@@ -90,10 +90,15 @@
             </div>
             <div class="reference-preview">
               <span class="metric-label">REFERENCE</span>
-              <img id="reference-image" src="" alt="Selected poster reference">
+              <button id="reference-button" class="reference-button" type="button" aria-label="Zoom reference image" title="Click to zoom reference image">
+                <img id="reference-image" src="" alt="Selected poster reference">
+                <span class="reference-zoom-badge" aria-hidden="true">⤢</span>
+              </button>
             </div>
             <button id="leaderboard-toggle" class="button button-quiet leaderboard-toggle" type="button"
               aria-expanded="false" aria-controls="leaderboard-panel">Leaderboard <span aria-hidden="true">↗</span></button>
+            <button id="home-button" class="button button-quiet home-button" type="button"
+              title="Quit current game and return to home">← Home</button>
           </div>
         </header>
 
@@ -146,21 +151,31 @@
       </section>
     </main>
 
+    <div id="reference-modal" class="modal-backdrop" hidden>
+      <section class="reference-card panel" role="dialog" aria-modal="true" aria-labelledby="reference-zoom-title">
+        <div class="reference-modal-header">
+          <div>
+            <div class="eyebrow">REFERENCE ARTWORK</div>
+            <h2 id="reference-zoom-title">Poster Preview</h2>
+          </div>
+          <button id="reference-close" class="icon-button" type="button" aria-label="Close zoomed reference">×</button>
+        </div>
+        <img id="reference-zoom-image" class="reference-zoom-image" src="" alt="Zoomed poster reference">
+      </section>
+    </div>
+
     <div id="result-modal" class="modal-backdrop" hidden>
       <section class="result-card panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
         <button id="result-close" class="icon-button modal-close" type="button" aria-label="Close result">×</button>
-        <div id="result-emblem" class="result-emblem" aria-hidden="true">✦</div>
-        <div id="result-eyebrow" class="eyebrow"><span class="status-dot"></span> MISSION COMPLETE</div>
         <h2 id="result-title">Brilliant work,<br><span id="result-player">Solver</span>.</h2>
-        <p id="result-intro" class="result-intro">Every piece found its place.</p>
+        <div id="fact-card" class="fact-card">
+          <div class="fact-badge"><span class="fact-star" aria-hidden="true">✦</span> DID YOU KNOW? · AI &amp; TECH FACT</div>
+          <p id="fact-text"></p>
+        </div>
         <div class="result-stats">
           <div><span>FINAL SCORE</span><strong id="final-score" class="mono">0</strong></div>
           <div><span>TIME LEFT</span><strong id="final-time" class="mono">00:00</strong></div>
-          <div><span>LEADERBOARD</span><strong id="final-rank" class="mono">#1</strong></div>
-        </div>
-        <div id="fact-card" class="fact-card">
-          <div class="subheading">DID YOU KNOW? <span>AI &amp; TECH FACT</span></div>
-          <p id="fact-text"></p>
+          <div><span id="final-rank-label">LEADERBOARD</span><strong id="final-rank" class="mono">#1</strong></div>
         </div>
         <button id="next-student" class="button button-primary start-button" type="button">
           <span>Play again / next student</span><span aria-hidden="true">↗</span>

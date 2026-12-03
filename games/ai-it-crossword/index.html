@@ -22,9 +22,9 @@
       </header>
 
       <section id="setup-screen" class="setup-card panel" aria-labelledby="setup-title">
-        <div class="eyebrow"><span class="eyebrow-line"></span> SYSTEM READY · 01 / 05</div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> GRADES 8–12 · MISSION 01</div>
         <h1 id="setup-title">AI &amp; IT <span>Crossword</span></h1>
-        <p class="intro">Decode the language of intelligent machines, networks, and computing.</p>
+        <p class="intro">Decode everyday tech, coding, and AI terms before the 5-minute clock runs out.</p>
 
         <form id="setup-form" class="setup-form">
           <label for="player-name">PLAYER NAME <span class="required">*</span></label>
@@ -38,14 +38,14 @@
                 <input type="radio" name="difficulty" value="easy" checked>
                 <span class="mode-card">
                   <span class="mode-title">EASY <span>01</span></span>
-                  <span class="mode-detail">8 words · word bank included</span>
+                  <span class="mode-detail">8 everyday IT words · 05:00 · word bank</span>
                 </span>
               </label>
               <label class="mode-option">
                 <input type="radio" name="difficulty" value="medium">
                 <span class="mode-card">
                   <span class="mode-title">MEDIUM <span>02</span></span>
-                  <span class="mode-detail">10 words · clues only</span>
+                  <span class="mode-detail">10 AI &amp; IT words · 05:00 · word bank · 1.5×</span>
                 </span>
               </label>
             </div>
@@ -76,13 +76,15 @@
               <span class="metric-label">MODE</span><strong id="current-mode" class="mode-badge">EASY</strong>
             </div>
             <div class="telemetry-item">
-              <span class="metric-label">TIME</span><strong id="timer" class="mono">00:00</strong>
+              <span class="metric-label">TIME LEFT</span><strong id="timer" class="mono timer-value">05:00</strong>
             </div>
             <div class="telemetry-item">
               <span class="metric-label">SCORE</span><strong id="score" class="score-value mono">0000</strong>
             </div>
-            <button id="leaderboard-toggle" class="button button-quiet leaderboard-toggle" type="button"
-              aria-expanded="false" aria-controls="leaderboard-panel">Leaderboard <span aria-hidden="true">↗</span></button>
+            <button id="leaderboard-toggle" class="button button-quiet leaderboard-toggle is-active" type="button"
+              aria-expanded="true" aria-controls="leaderboard-panel">Leaderboard <span class="toggle-dot" aria-hidden="true"></span></button>
+            <button id="home-button" class="button button-quiet home-button" type="button"
+              title="Quit current game and return to home">← Home</button>
           </div>
         </header>
 
@@ -98,9 +100,13 @@
 
             <div class="puzzle-layout">
               <div class="board-column">
+                <div id="active-clue-bar" class="active-clue-bar" aria-live="polite">
+                  <span id="active-clue-tag" class="active-clue-tag">SELECT A CLUE</span>
+                  <p id="active-clue-text" class="active-clue-text">Click any box or clue to begin typing.</p>
+                </div>
                 <div id="crossword-grid" class="crossword-grid" role="group" aria-label="Crossword grid"></div>
                 <div id="word-bank-section" class="word-bank-section">
-                  <div class="subheading">WORD BANK <span>REFERENCE</span></div>
+                  <div class="subheading">WORD BANK <span>AVAILABLE WORDS</span></div>
                   <div id="word-bank" class="word-bank"></div>
                 </div>
                 <div class="board-actions">
@@ -124,7 +130,7 @@
             <p id="live-message" class="live-message" role="status" aria-live="polite"></p>
           </section>
 
-          <aside id="leaderboard-panel" class="leaderboard-panel panel" hidden aria-labelledby="leaderboard-title">
+          <aside id="leaderboard-panel" class="leaderboard-panel panel" aria-labelledby="leaderboard-title">
             <div class="leaderboard-heading">
               <div>
                 <div class="eyebrow">LOCAL RECORDS</div>
@@ -133,7 +139,7 @@
               <button id="leaderboard-close" class="icon-button" type="button" aria-label="Close leaderboard">×</button>
             </div>
             <p class="panel-note">Saved on this computer only.</p>
-            <div class="leaderboard-columns" aria-hidden="true"><span>RANK / PLAYER</span><span>TIME / SCORE</span></div>
+            <div class="leaderboard-columns" aria-hidden="true"><span>RANK / PLAYER</span><span>LEFT / SCORE</span></div>
             <ol id="leaderboard-list" class="leaderboard-list"></ol>
           </aside>
         </div>
@@ -143,19 +149,16 @@
 
     <div id="victory-modal" class="modal-backdrop" hidden>
       <section class="victory-card panel" role="dialog" aria-modal="true" aria-labelledby="victory-title">
-        <button id="victory-close" class="icon-button modal-close" type="button" aria-label="Close victory screen">×</button>
-        <div class="victory-emblem" aria-hidden="true">✦</div>
-        <div class="eyebrow"><span class="status-dot"></span> MISSION COMPLETE</div>
+        <button id="victory-close" class="icon-button modal-close" type="button" aria-label="Close result screen">×</button>
         <h2 id="victory-title">Brilliant work,<br><span id="victory-player">Solver</span>.</h2>
-        <p class="victory-intro">Every word decoded. Your next idea starts here.</p>
+        <div id="fact-card" class="fact-card">
+          <div class="fact-badge"><span class="fact-star" aria-hidden="true">✦</span> DID YOU KNOW? · AI &amp; TECH FACT</div>
+          <p id="fact-text"></p>
+        </div>
         <div class="victory-stats">
           <div><span>FINAL SCORE</span><strong id="final-score" class="mono">0</strong></div>
-          <div><span>TIME</span><strong id="final-time" class="mono">00:00</strong></div>
-          <div><span>LEADERBOARD</span><strong id="final-rank" class="mono">#1</strong></div>
-        </div>
-        <div class="fact-card">
-          <div class="subheading">DID YOU KNOW? <span>AI &amp; CS FACT</span></div>
-          <p id="fact-text"></p>
+          <div><span>TIME LEFT</span><strong id="final-time" class="mono">00:00</strong></div>
+          <div><span id="final-rank-label">LEADERBOARD</span><strong id="final-rank" class="mono">#1</strong></div>
         </div>
         <button id="next-student" class="button button-primary start-button" type="button">
           <span>Play again / next student</span><span aria-hidden="true">↗</span>

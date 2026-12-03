@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b253c">
+    <title>Water Jug Puzzle | College Fest Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <canvas id="bubble-canvas" class="bubble-canvas" aria-hidden="true"></canvas>
+
+    <!-- PRE-GAME SETUP MODAL -->
+    <div id="setup-overlay" class="modal-backdrop">
+      <section class="entry-modal aqua-card" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+        <div class="entry-header">
+          <div class="droplet-badge" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+              <path d="M20 4C20 4 9 17.5 9 25C9 31.1 13.9 36 20 36C26.1 36 31 31.1 31 25C31 17.5 20 4 20 4Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.2"/>
+              <path d="M14.5 25.5C14.5 28.5 16.8 30.8 19.8 31" stroke="#e0f7ff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow">COLLEGE FEST // WATER PUZZLE</div>
+            <h1 id="entry-title">Water Jug <span>Puzzle</span></h1>
+          </div>
+        </div>
+        <p class="entry-intro">Fill, empty, and pour between jugs to measure the exact target volume before the clock runs out.</p>
+
+        <form id="setup-form" class="setup-form">
+          <label class="field-label" for="player-handle">PLAYER NAME <span class="sky">*</span></label>
+          <input id="player-handle" class="text-input" name="playerHandle" type="text" maxlength="20"
+            placeholder="Enter your name" autocomplete="off" required>
+
+          <fieldset class="difficulty-field">
+            <legend class="field-label">SELECT DIFFICULTY</legend>
+            <div class="difficulty-grid">
+              <label class="mode-option">
+                <input type="radio" name="difficulty" value="easy" checked>
+                <span class="mode-card mode-easy">
+                  <span class="mode-title">EASY <span>1.0×</span></span>
+                  <span class="mode-detail">2 Jugs • 3 stages • 03:00 • Tap &amp; drain enabled</span>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="difficulty" value="medium">
+                <span class="mode-card mode-medium">
+                  <span class="mode-title">MEDIUM <span>1.5×</span></span>
+                  <span class="mode-detail">3 Jugs • 3 stages • 05:00 • Pour only (no tap)</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="game-btn game-btn-primary full-width start-btn" type="submit">
+            <span>Start Puzzle</span><span aria-hidden="true">▶</span>
+          </button>
+        </form>
+
+        <div class="entry-footer">
+          <span>3 STAGES PER RUN</span>
+          <span>LOCAL LEADERBOARD</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- MAIN GAME WORKSPACE -->
+    <div id="lab-shell" class="lab-shell" hidden>
+      <header class="hud-strip aqua-card">
+        <div class="hud-left">
+          <div class="hud-brand">
+            <div class="droplet-badge small" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="22" height="22" fill="none">
+                <path d="M20 4C20 4 9 17.5 9 25C9 31.1 13.9 36 20 36C26.1 36 31 31.1 31 25C31 17.5 20 4 20 4Z" fill="rgba(56,189,248,0.3)" stroke="#38bdf8" stroke-width="2.4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="eyebrow">HYDRO LOGIC PUZZLE</div>
+              <span class="hud-title">Water Jug Puzzle</span>
+            </div>
+          </div>
+          <span id="hud-handle" class="handle-pill">Player</span>
+          <span id="hud-mode" class="mode-pill sky-pill">EASY 1.0×</span>
+          <span id="hud-stage" class="mode-pill mint-pill">STAGE 1 / 3</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="telemetry-stat">
+            <span class="micro-label">MOVES / PAR</span>
+            <strong id="hud-moves" class="mono">00 / 06</strong>
+          </div>
+          <div class="telemetry-stat">
+            <span class="micro-label">TIME LEFT</span>
+            <strong id="hud-timer" class="mono timer-val">03:00</strong>
+          </div>
+          <div class="telemetry-stat">
+            <span class="micro-label">SCORE</span>
+            <strong id="hud-score" class="mono mint">0000</strong>
+          </div>
+          <button id="mute-btn" class="game-btn game-btn-quiet icon-only" type="button" aria-label="Toggle sound effects" title="Toggle SFX">🔊</button>
+          <button id="lb-toggle-btn" class="game-btn game-btn-quiet is-active" type="button" aria-expanded="true" aria-controls="lb-drawer">
+            Leaderboard <span class="toggle-dot" aria-hidden="true"></span>
+          </button>
+          <button id="home-btn" class="game-btn game-btn-quiet" type="button" title="Quit puzzle and return to home">← Home</button>
+        </div>
+      </header>
+
+      <div id="stage-banner" class="stage-banner" hidden role="status" aria-live="polite"></div>
+
+      <main class="lab-grid">
+        <!-- CENTERPIECE: WATER JUGS BENCH -->
+        <section class="bench-panel aqua-card" aria-labelledby="bench-heading">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow" id="stage-system-label">OPEN-TAP JUGS · FILL, EMPTY &amp; POUR</div>
+              <h2 id="bench-heading">Measure exactly <span id="target-goal-text" class="mint">4L</span></h2>
+            </div>
+            <div class="bench-controls-top">
+              <button id="hint-btn" class="game-btn game-btn-hint" type="button">💡 Hint (−40)</button>
+              <button id="undo-btn" class="game-btn game-btn-quiet" type="button" disabled>↶ Undo</button>
+              <button id="reset-btn" class="game-btn game-btn-quiet" type="button">↺ Reset</button>
+            </div>
+          </div>
+
+          <div id="hint-callout" class="hint-callout" hidden role="status" aria-live="polite"></div>
+
+          <p id="drag-tip" class="drag-tip">Click the buttons under each jug, or drag one jug onto another to pour water.</p>
+
+          <div id="vessels-stage" class="vessels-stage">
+            <svg id="stream-layer" class="stream-layer" aria-hidden="true"></svg>
+            <div id="faucet-rig" class="faucet-rig" hidden aria-hidden="true">
+              <div class="faucet-pipe"></div>
+              <div class="faucet-nozzle"></div>
+            </div>
+            <div id="vessels-row" class="vessels-row"></div>
+          </div>
+
+          <div class="bench-footer-bar">
+            <div class="legend-items">
+              <span class="legend-chip"><span class="dot water-dot"></span> Water Level</span>
+              <span id="target-legend" class="legend-chip"><span class="dot mint-dot"></span> Target Line</span>
+            </div>
+            <span id="conservation-note" class="mono micro-muted" hidden>TOTAL WATER IN SYSTEM: 8L</span>
+          </div>
+        </section>
+
+        <!-- LEADERBOARD DRAWER -->
+        <aside id="lb-drawer" class="lb-panel aqua-card" aria-labelledby="lb-heading">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">LOCAL RECORDS</div>
+              <h2 id="lb-heading">Top Players</h2>
+            </div>
+            <button id="lb-close-btn" class="icon-btn" type="button" aria-label="Close leaderboard">×</button>
+          </div>
+          <div class="lb-cols" aria-hidden="true"><span>RANK / PLAYER</span><span>MOVES / SCORE</span></div>
+          <ol id="lb-list" class="lb-list"></ol>
+        </aside>
+      </main>
+    </div>
+
+    <!-- LEVEL CLEAR INTERACTIVE MODAL -->
+    <div id="stage-modal" class="modal-backdrop" hidden>
+      <section class="stage-clear-card aqua-card" role="dialog" aria-modal="true" aria-labelledby="stage-clear-title">
+        <div class="stage-clear-pill" id="stage-clear-pill">LEVEL 1 COMPLETE</div>
+        <h2 id="stage-clear-title">Nice pour!<br><span id="stage-clear-sub">Ready for Level 2?</span></h2>
+        <div class="stage-clear-stats">
+          <div><span>STAGE SCORE</span><strong id="stg-score" class="mono mint">+500</strong></div>
+          <div><span>MOVES / PAR</span><strong id="stg-moves" class="mono">6 / 6</strong></div>
+        </div>
+        <div class="next-preview-box">
+          <span class="micro-label">UP NEXT</span>
+          <p id="next-stage-preview">Level 2 of 3 — Measure 5L using 7L &amp; 4L jugs</p>
+        </div>
+        <button id="next-stage-btn" class="game-btn game-btn-primary full-width" type="button">
+          <span id="next-stage-btn-label">Continue to Level 2</span><span aria-hidden="true">→</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div id="clearance-modal" class="modal-backdrop" hidden>
+      <section class="clearance-card aqua-card" role="dialog" aria-modal="true" aria-labelledby="clearance-title">
+        <button id="clearance-close-x" class="icon-btn modal-close" type="button" aria-label="Close">×</button>
+        <h2 id="clearance-title">Brilliant work,<br><span id="clr-handle">Player</span>.</h2>
+
+        <div class="explainer-card">
+          <div class="explainer-badge"><span aria-hidden="true">✦</span> DID YOU KNOW? · LOGIC &amp; TECH FACT</div>
+          <p id="clr-fact"></p>
+        </div>
+
+        <div class="clearance-stats">
+          <div><span>FINAL SCORE</span><strong id="clr-score" class="mono mint">0</strong></div>
+          <div><span>TIME LEFT</span><strong id="clr-time" class="mono">00:00</strong></div>
+          <div><span>MOVES / PAR</span><strong id="clr-moves" class="mono">0 / 0</strong></div>
+          <div><span id="clr-rank-label">LEADERBOARD</span><strong id="clr-rank" class="mono">#1</strong></div>
+        </div>
+
+        <button id="next-student-btn" class="game-btn game-btn-primary full-width" type="button">
+          <span>Play again / next student</span><span aria-hidden="true">↗</span>
+        </button>
+      </section>
+    </div>
+  </body>
+</html>

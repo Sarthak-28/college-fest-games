@@ -9,10 +9,10 @@ dependencies or loading assets from a CDN.
 | Game | Location | Status |
 | --- | --- | --- |
 | AI & IT Crossword | [`games/ai-it-crossword`](games/ai-it-crossword/) | Ready |
-| Anime Interlocking Jigsaw | [`games/game-02`](games/game-02/) | Ready |
-| Game 3 | [`games/game-03`](games/game-03/) | Awaiting specification |
-| Game 4 | [`games/game-04`](games/game-04/) | Awaiting specification |
-| Game 5 | [`games/game-05`](games/game-05/) | Awaiting specification |
+| Anime Interlocking Jigsaw | [`games/anime-jigsaw`](games/anime-jigsaw/) | Ready |
+| Cipher Bastion | [`games/cipher-bastion`](games/cipher-bastion/) | Ready |
+| Phishing Detective | [`games/phishing-detective`](games/phishing-detective/) | Ready |
+| Water Jug State-Space Lab | [`games/water-jug-lab`](games/water-jug-lab/) | Ready |
 
 ## Run a game
 
@@ -23,8 +23,4 @@ repository locally and open the corresponding game folder. For example:
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/games/ai-it-crossword/` for the crossword or
-`http://localhost:8000/games/game-02/` for the anime jigsaw. Both games use
-local assets only, with no external runtime dependencies. Each game's
-leaderboard is stored separately in that browser's local storage on the
-current computer.
+Then visit `http://localhost:8000/games/ai-it-crossword/`, `http://localhost:8000/games/anime-jigsaw/`, `http://localhost:8000/games/cipher-bastion/`, `http://localhost:8000/games/phishing-detective/`, or `http://localhost:8000/games/water-jug-lab/`. These games use local assets only, with no external runtime dependencies. Each game's leaderboard is stored separately in that browser's local storage on the current computer.

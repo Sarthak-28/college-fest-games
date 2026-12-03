@@ -9,31 +9,24 @@ const POSTERS = [
 ];
 const MODES = {
   easy: { size: 5, seconds: 120, multiplier: 1 },
-  medium: { size: 6, seconds: 180, multiplier: 1.5 }
+  medium: { size: 6, seconds: 300, multiplier: 1.5 }
 };
 const FACTS = [
-  "Convolutional neural networks can learn to recognize edges, shapes, and patterns in images by analyzing small regions at a time.",
-  "A computer image is a grid of pixels; each pixel stores color information that a screen can display.",
-  "Graphics processing units can perform many similar calculations in parallel, which helps render detailed animation and games.",
-  "JPEG compresses images by storing some visual information more efficiently; it is especially useful for photographs.",
-  "A neural network's early layers may detect simple patterns, while later layers combine them into more complex features.",
-  "Computer vision is the field that helps computers extract useful information from photos and video.",
-  "A screen's refresh rate measures how many times per second its image can update.",
-  "A color image is commonly represented using red, green, and blue channels, which mix to create many colors.",
-  "Animation is a sequence of still images shown quickly enough that viewers perceive continuous motion.",
-  "Rendering turns a scene description, including shapes, light, and materials, into the pixels of a finished image.",
-  "A graphics card has specialized hardware designed to process visual calculations rapidly.",
-  "Image recognition systems learn from examples, so varied and well-labeled training images can help them generalize.",
-  "The smallest visible detail in a digital image depends on its resolution and how large it is displayed.",
-  "An algorithm can compare neighboring pixels to find sharp changes in brightness called edges.",
-  "A computer can store a color image as numbers, even though people experience it as a picture.",
-  "Machine learning models do not understand pictures the way people do; they calculate patterns from encoded data.",
-  "A vector image describes shapes with mathematical paths, so it can scale smoothly to different sizes.",
-  "The GPU in a modern computer can help accelerate both 3D graphics and some machine-learning tasks.",
-  "Compression reduces the amount of storage or network bandwidth needed for an image file.",
-  "A display combines tiny red, green, and blue subpixels to create the colors you see.",
-  "Some animation workflows use digital tools to color, composite, and add effects to hand-drawn frames.",
-  "Training data influences what an AI model can recognize, so examples should represent the task fairly."
+  "Every photo or anime poster on your screen is actually a giant grid of millions of numbers — one for the color of each tiny pixel.",
+  "Zoom way in on your phone screen and every color you see is made from just three tiny lights: Red, Green, and Blue (RGB).",
+  "Most anime runs at 24 frames per second — meaning artists and studios draw and time 24 separate images for just one second of action.",
+  "A 120 Hz gaming phone or monitor redraws its entire screen 120 times every second so fast movement looks buttery smooth.",
+  "Face Unlock on your phone works because AI spots tiny patterns like eye spacing and nose shape, not because it sees a photo like you do.",
+  "JPEG files shrink huge photos down so they send fast on WhatsApp by quietly removing tiny details your eyes barely notice.",
+  "Vector graphics (like SVGs) store shapes as math formulas instead of pixels, so you can zoom in 100× and the lines never get blurry.",
+  "Modern graphics cards (GPUs) were invented to draw 3D video game worlds, and that exact same hardware now trains AI image generators.",
+  "Self-driving cars use computer vision AI to scan camera feeds and spot lane lines, traffic lights, and people in real time.",
+  "Snapchat and Instagram filters track dozens of invisible dots on your face 30+ times a second to stick 3D glasses or effects right on you.",
+  "A 4K display packs over 8 million tiny pixels into one screen — four times as many as a standard Full HD 1080p screen.",
+  "AI image recognition learns like studying flashcards: it gets better only after seeing thousands of labeled examples of cats, cars, or faces.",
+  "Edge detection is a classic trick where a computer compares neighboring pixels to trace outlines — kind of like turning a photo into a sketch.",
+  "CGI and modern anime studios use computers to simulate realistic light, shadows, water, and sparks that would take weeks to draw by hand.",
+  "QR codes work so fast because a camera scans their three corner squares first to figure out the angle, even if the code is upside down."
 ];
 const STORAGE_KEY = "collegeFest.animeJigsaw.leaderboard.v1";
 const elements = {
@@ -55,6 +48,10 @@ const elements = {
   progress: document.querySelector("#progress-label"),
   trayCount: document.querySelector("#tray-count"),
   reference: document.querySelector("#reference-image"),
+  referenceButton: document.querySelector("#reference-button"),
+  referenceModal: document.querySelector("#reference-modal"),
+  referenceZoomImage: document.querySelector("#reference-zoom-image"),
+  referenceZoomTitle: document.querySelector("#reference-zoom-title"),
   posterTitle: document.querySelector("#poster-title"),
   boardAssist: document.querySelector("#board-assist"),
   message: document.querySelector("#live-message"),
@@ -361,9 +358,17 @@ function boardCellRect(piece) {
 function beginDrag(button, event) {
   if (gameOver || button.classList.contains("placed")) return;
   const rect = button.getBoundingClientRect();
+  const floating = button.cloneNode(true);
+  const sourceCanvas = button.querySelector("canvas");
+  const clonedCanvas = floating.querySelector("canvas");
+  if (sourceCanvas && clonedCanvas) {
+    clonedCanvas.width = sourceCanvas.width;
+    clonedCanvas.height = sourceCanvas.height;
+    clonedCanvas.getContext("2d").drawImage(sourceCanvas, 0, 0);
+  }
   activeDrag = {
     button,
-    floating: button.cloneNode(true),
+    floating,
     pointerId: event.pointerId,
     offsetX: event.clientX - rect.left,
     offsetY: event.clientY - rect.top,
@@ -590,24 +595,17 @@ function playTone(frequency, duration = 0.16, type = "sine") {
 
 function showResult(won, score, rank = null) {
   elements.resultCard.classList.toggle("loss", !won);
-  const eyebrow = document.querySelector("#result-eyebrow");
-  eyebrow.replaceChildren();
-  const status = document.createElement("span");
-  status.className = "status-dot";
-  eyebrow.append(status, document.createTextNode(won ? " MISSION COMPLETE" : " TIME EXPIRED"));
   const title = document.querySelector("#result-title");
   const player = document.querySelector("#result-player");
-  title.firstChild.textContent = won ? "Brilliant work, " : "The clock ran out, ";
+  title.firstChild.textContent = won ? "Brilliant work, " : "Time's up, ";
   player.textContent = playerName;
-  document.querySelector("#result-intro").textContent = won
-    ? "Every piece found its place. Here's a little something for your next big idea."
-    : "Every attempt builds skill. Your next round is waiting.";
+  const placedCount = pieces.filter((piece) => piece.placed).length;
   document.querySelector("#final-score").textContent = String(score);
   document.querySelector("#final-time").textContent = formatTime(secondsRemaining);
-  document.querySelector("#final-rank").textContent = rank ? `#${rank}` : "—";
-  document.querySelector("#fact-text").textContent = won ? FACTS[Math.floor(Math.random() * FACTS.length)] : "";
-  document.querySelector("#fact-card").hidden = !won;
-  document.querySelector("#result-emblem").textContent = won ? "✦" : "↻";
+  document.querySelector("#final-rank-label").textContent = won ? "LEADERBOARD" : "PIECES PLACED";
+  document.querySelector("#final-rank").textContent = rank ? `#${rank}` : `${placedCount} / ${pieces.length}`;
+  document.querySelector("#fact-card").hidden = false;
+  document.querySelector("#fact-text").textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
   elements.resultModal.hidden = false;
   document.querySelector("#result-close").focus();
 }
@@ -677,6 +675,9 @@ async function startGame(event) {
   elements.currentMode.textContent = `${selectedMode.toUpperCase()} · ${boardSize}×${boardSize}`;
   elements.reference.src = posterPath(selectedPoster);
   elements.reference.alt = `${selectedPoster.title} reference poster`;
+  elements.referenceZoomImage.src = posterPath(selectedPoster);
+  elements.referenceZoomImage.alt = `${selectedPoster.title} full reference poster`;
+  elements.referenceZoomTitle.textContent = selectedPoster.title;
   elements.posterTitle.textContent = `· ${selectedPoster.title.toUpperCase()}`;
   elements.boardAssist.textContent = selectedMode === "easy" ? "GHOST GUIDE ON" : "NO GHOST GUIDE";
   elements.boardStage.style.aspectRatio = `${posterImage.width} / ${posterImage.height}`;
@@ -696,9 +697,33 @@ async function startGame(event) {
   submit.querySelector("span").textContent = "Start mission";
 }
 
+function openReferenceModal() {
+  if (!selectedPoster) return;
+  elements.referenceZoomImage.src = posterPath(selectedPoster);
+  elements.referenceZoomImage.alt = `${selectedPoster.title} full reference poster`;
+  elements.referenceZoomTitle.textContent = selectedPoster.title;
+  elements.referenceModal.hidden = false;
+  document.querySelector("#reference-close").focus();
+}
+
+function closeReferenceModal() {
+  if (elements.referenceModal.hidden) return;
+  elements.referenceModal.hidden = true;
+  elements.referenceButton.focus();
+}
+
 function returnToSetup() {
   window.clearInterval(timerHandle);
   window.clearTimeout(hintTimeout);
+  if (activeDrag) {
+    activeDrag.floating.remove();
+    restoreTrayPiece(activeDrag.button);
+    activeDrag = null;
+  }
+  gameOver = false;
+  elements.hintMarker.hidden = true;
+  elements.message.textContent = "";
+  elements.referenceModal.hidden = true;
   elements.resultModal.hidden = true;
   elements.game.hidden = true;
   elements.setup.hidden = false;
@@ -726,6 +751,15 @@ document.querySelector("#result-close").addEventListener("click", () => {
   elements.resultModal.hidden = true;
 });
 document.querySelector("#next-student").addEventListener("click", returnToSetup);
+document.querySelector("#home-button").addEventListener("click", returnToSetup);
+elements.referenceButton.addEventListener("click", openReferenceModal);
+document.querySelector("#reference-close").addEventListener("click", closeReferenceModal);
+elements.referenceModal.addEventListener("click", (event) => {
+  if (event.target === elements.referenceModal) closeReferenceModal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !elements.referenceModal.hidden) closeReferenceModal();
+});
 elements.resultModal.addEventListener("click", (event) => {
   if (event.target === elements.resultModal) elements.resultModal.hidden = true;
 });

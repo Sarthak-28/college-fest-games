@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#060911">
+    <title>Cipher Bastion | College Fest Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- START / TITLE MODAL -->
+    <div id="start-overlay" class="modal-backdrop">
+      <section class="start-modal vault-panel" role="dialog" aria-modal="true" aria-labelledby="start-title">
+        <div class="start-header">
+          <div class="vault-emblem" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+              <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="#00F0FF" stroke-width="2" fill="rgba(0,240,255,0.08)"/>
+              <circle cx="20" cy="18" r="4" stroke="#10B981" stroke-width="2"/>
+              <path d="M18.5 21.5L17.5 28H22.5L21.5 21.5" stroke="#10B981" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow">COLLEGE FEST / CYBER LAB</div>
+            <h1 id="start-title">CIPHER BASTION</h1>
+          </div>
+        </div>
+        <p class="start-subtitle">Build a high-strength passphrase to lock all 4 vault rings.</p>
+
+        <form id="start-form" class="start-form">
+          <label class="field-label" for="player-name">PLAYER NAME</label>
+          <input id="player-name" class="mono-input" name="playerName" type="text" maxlength="18"
+            value="Sentinel" placeholder="Enter your name" autocomplete="off" required>
+
+          <fieldset class="difficulty-field">
+            <legend class="field-label">SELECT DIFFICULTY</legend>
+            <div class="difficulty-grid">
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="easy" checked>
+                <span class="diff-card diff-easy">
+                  <span class="diff-title">EASY <span>1.0X</span></span>
+                  <span class="diff-detail">60+ bits • 10+ chars</span>
+                </span>
+              </label>
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="medium">
+                <span class="diff-card diff-medium">
+                  <span class="diff-title">MEDIUM <span>1.5X</span></span>
+                  <span class="diff-detail">85+ bits • 14+ chars • bonus rule</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="start-actions">
+            <button class="vault-btn vault-btn-primary" type="submit">
+              <span aria-hidden="true">▶</span><span>START DEFENSE</span>
+            </button>
+            <button id="start-howto-btn" class="vault-btn vault-btn-secondary" type="button">
+              <span aria-hidden="true">?</span><span>How to Play</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- MAIN GAME SCREEN -->
+    <div id="game-shell" class="game-shell">
+      <header class="hud-bar vault-panel">
+        <div class="hud-left">
+          <div class="hud-brand">
+            <div class="vault-emblem small" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="26" height="26" fill="none">
+                <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="#00F0FF" stroke-width="2.2" fill="rgba(0,240,255,0.08)"/>
+                <circle cx="20" cy="18" r="3.8" stroke="#10B981" stroke-width="2"/>
+                <path d="M18.6 21.3L17.8 27H22.2L21.4 21.3" stroke="#10B981" stroke-width="2"/>
+              </svg>
+            </div>
+            <span class="hud-title">CIPHER BASTION</span>
+          </div>
+          <span id="hud-mode" class="hud-badge badge-cyan">EASY 1.0X</span>
+          <span id="hud-timer" class="hud-metric mono">0:00</span>
+          <span id="hud-score" class="hud-metric mono emerald">Score: 400</span>
+          <span id="hud-tier" class="hud-badge badge-tier">Bastion Defender</span>
+          <span id="hud-player" class="hud-player-pill">Sentinel</span>
+        </div>
+        <div class="hud-right">
+          <button id="mute-btn" class="vault-btn vault-btn-quiet icon-only" type="button" aria-label="Mute or unmute audio" title="Toggle Sound Effects">
+            <span id="mute-icon" aria-hidden="true">🔊</span>
+          </button>
+          <button id="menu-btn" class="vault-btn vault-btn-quiet" type="button">MENU</button>
+          <button id="home-btn" class="vault-btn vault-btn-quiet" type="button" title="Quit to start screen">← Home</button>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <!-- LEFT COLUMN: LEADERBOARD -->
+        <section class="col-leaderboard vault-panel" aria-labelledby="lb-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon amber" aria-hidden="true">🏆</span>
+              <h2 id="lb-heading">LEADERBOARD</h2>
+            </div>
+            <span id="lb-count" class="count-badge">0 Runs</span>
+          </div>
+          <div id="lb-body" class="lb-body">
+            <div class="lb-empty">
+              <div class="lb-empty-icon" aria-hidden="true">🏆</div>
+              <p><strong>No Scores Recorded Yet</strong></p>
+              <p>Lock all 4 security rings and seal your vault to claim #1 on this station.</p>
+            </div>
+            <ol id="lb-list" class="lb-list" hidden></ol>
+          </div>
+          <div class="lb-footer">
+            <span>CLEAN-PASS BONUS</span>
+            <strong id="clean-pass-status" class="emerald">+100 pts</strong>
+          </div>
+        </section>
+
+        <!-- CENTER COLUMN: VAULT CORE -->
+        <section class="col-vault vault-panel" aria-labelledby="vault-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon cyan" aria-hidden="true">🔒</span>
+              <h2 id="vault-heading">VAULT CORE</h2>
+            </div>
+            <span id="ring-counter" class="count-badge">0/4 Rings</span>
+          </div>
+
+          <div class="vault-rings-stage">
+            <svg id="vault-rings-svg" class="vault-rings-svg" viewBox="0 0 240 240" width="196" height="196" aria-hidden="true">
+              <!-- Outer crosshair ticks -->
+              <g stroke="rgba(0, 240, 255, 0.25)" stroke-width="1.5">
+                <line x1="120" y1="2" x2="120" y2="10"/>
+                <line x1="120" y1="230" x2="120" y2="238"/>
+                <line x1="2" y1="120" x2="10" y2="120"/>
+                <line x1="230" y1="120" x2="238" y2="120"/>
+              </g>
+              <!-- 4 Concentric Rings -->
+              <circle id="ring-1" class="security-ring ring-cw-slow" cx="120" cy="120" r="106" fill="none" stroke-width="4" stroke-dasharray="28 10 14 10"/>
+              <circle id="ring-2" class="security-ring ring-ccw-med" cx="120" cy="120" r="90" fill="none" stroke-width="4" stroke-dasharray="22 8 10 8"/>
+              <circle id="ring-3" class="security-ring ring-cw-fast" cx="120" cy="120" r="74" fill="none" stroke-width="4" stroke-dasharray="18 8 8 8"/>
+              <circle id="ring-4" class="security-ring ring-ccw-fast" cx="120" cy="120" r="58" fill="none" stroke-width="4.5" stroke-dasharray="15 7"/>
+              <!-- Center hexagonal keyhole -->
+              <polygon id="vault-core-hex" points="120,86 149,103 149,137 120,154 91,137 91,103" fill="rgba(13,19,34,0.9)" stroke="#00F0FF" stroke-width="2"/>
+              <circle id="vault-core-dot" cx="120" cy="115" r="7" fill="none" stroke="#00F0FF" stroke-width="2.2"/>
+              <path id="vault-core-stem" d="M117.5 121.5L116 134H124L122.5 121.5" fill="none" stroke="#00F0FF" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+            <div class="ring-legend">
+              <span id="pill-ring-1" class="ring-tag">LEN</span>
+              <span id="pill-ring-2" class="ring-tag">DIV</span>
+              <span id="pill-ring-3" class="ring-tag">PAT</span>
+              <span id="pill-ring-4" class="ring-tag">ENT</span>
+            </div>
+          </div>
+
+          <div class="telemetry-box">
+            <div class="telemetry-row">
+              <div>
+                <span class="micro-label">ENTROPY</span>
+                <div class="entropy-readout">
+                  <strong id="entropy-value" class="mono">0.0</strong>
+                  <span id="entropy-target" class="mono muted">/ 60 bits</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="micro-label">STRENGTH</span>
+                <strong id="strength-label" class="strength-pill critical">CRITICAL</strong>
+              </div>
+              <div class="text-right">
+                <span class="micro-label">EST. CRACK TIME</span>
+                <strong id="crack-time" class="mono">Instant</strong>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="entropy-bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="threat-banner" class="threat-banner" hidden role="alert">
+            <span aria-hidden="true">⚠</span>
+            <span id="threat-text">Threat Alert: Weak pattern detected.</span>
+          </div>
+
+          <div class="passphrase-area">
+            <div class="passphrase-labels">
+              <label class="field-label" for="passphrase-input">PASSPHRASE</label>
+              <span id="char-count" class="mono micro-muted">0 / 10+ chars</span>
+            </div>
+            <div class="input-row">
+              <input id="passphrase-input" class="mono-input passphrase-input" type="text"
+                autocomplete="off" spellcheck="false" placeholder="Type your strong passphrase...">
+              <button id="toggle-vis-btn" class="vault-btn vault-btn-quiet icon-only" type="button" aria-label="Hide or show passphrase" title="Show/Hide passphrase">👁</button>
+              <button id="clear-btn" class="vault-btn vault-btn-quiet icon-only" type="button" aria-label="Clear passphrase" title="Clear passphrase">✕</button>
+            </div>
+
+            <div class="class-pills">
+              <span id="cls-upper" class="class-pill"><span>✕</span> A-Z</span>
+              <span id="cls-lower" class="class-pill"><span>✕</span> a-z</span>
+              <span id="cls-digit" class="class-pill"><span>✕</span> 0-9</span>
+              <span id="cls-symbol" class="class-pill"><span>✕</span> !@#</span>
+            </div>
+
+            <button id="lock-btn" class="vault-btn vault-btn-lock" type="button" disabled>
+              LOCK ALL 4 RINGS
+            </button>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: DEFENSE CHECKLIST -->
+        <section class="col-checklist vault-panel" aria-labelledby="checklist-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon emerald" aria-hidden="true">🛡</span>
+              <h2 id="checklist-heading">DEFENSE CHECKLIST</h2>
+            </div>
+            <span id="checklist-mode" class="count-badge">EASY</span>
+          </div>
+
+          <div class="rules-list">
+            <div id="rule-length" class="rule-card">
+              <span class="rule-status" aria-hidden="true">✕</span>
+              <div>
+                <div class="rule-title">Length (<span id="rule-len-count">0/10</span> chars)</div>
+                <div id="rule-len-detail" class="rule-detail">Use at least 10 characters.</div>
+              </div>
+            </div>
+            <div id="rule-mix" class="rule-card">
+              <span class="rule-status" aria-hidden="true">✕</span>
+              <div>
+                <div class="rule-title">Character Mix (<span id="rule-mix-count">0/4</span>)</div>
+                <div id="rule-mix-detail" class="rule-detail">Missing: Uppercase, Lowercase, Number, Symbol</div>
+              </div>
+            </div>
+            <div id="rule-patterns" class="rule-card">
+              <span class="rule-status" aria-hidden="true">✕</span>
+              <div>
+                <div id="rule-pat-title" class="rule-title">No Common Patterns</div>
+                <div id="rule-pat-detail" class="rule-detail">Avoid dictionary words, names, or weak defaults.</div>
+              </div>
+            </div>
+            <div id="rule-entropy" class="rule-card">
+              <span class="rule-status" aria-hidden="true">✕</span>
+              <div>
+                <div class="rule-title">Entropy (<span id="rule-ent-val">0.0/60</span> bits)</div>
+                <div id="rule-ent-detail" class="rule-detail">Reach 60+ bits of unpredictability.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="bonus-rule-card" class="bonus-rule-card" hidden>
+            <div class="bonus-header">
+              <span id="bonus-title" class="bonus-title">BONUS RULE</span>
+              <span id="bonus-badge" class="bonus-badge">✕ Needed</span>
+            </div>
+            <p id="bonus-desc" class="bonus-desc"></p>
+          </div>
+
+          <div id="smart-tip" class="smart-tip">
+            <div id="tip-label" class="tip-label">NEXT STEP TIP</div>
+            <p id="tip-text">Start typing a memorable multi-word passphrase with symbols and numbers.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="howto-modal" class="modal-backdrop" hidden>
+      <section class="overlay-card vault-panel" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div class="overlay-header">
+          <h2 id="howto-title">HOW TO PLAY</h2>
+          <button id="howto-close-x" class="icon-btn" type="button" aria-label="Close">×</button>
+        </div>
+        <ol class="howto-steps">
+          <li><strong>Build a Passphrase:</strong> Type a passphrase combining uppercase, lowercase, numbers, and symbols (avoid weak words like "password" or "1234").</li>
+          <li><strong>Lock All 4 Rings:</strong> Satisfy Length, Character Mix, Pattern Safety, and the Entropy target (plus the Bonus Rule in Medium mode).</li>
+          <li><strong>Protect Clean-Pass Bonus:</strong> Triggering a Threat Alert forfeits your +100 Clean-Pass Bonus.</li>
+          <li><strong>Seal Fast:</strong> Click <strong>LOCK VAULT</strong> (or press Enter) once all 4 rings turn cyan/emerald to record your score!</li>
+        </ol>
+        <button id="howto-close-btn" class="vault-btn vault-btn-primary full-width" type="button">CLOSE</button>
+      </section>
+    </div>
+
+    <!-- PAUSE / VAULT MENU MODAL -->
+    <div id="menu-modal" class="modal-backdrop" hidden>
+      <section class="overlay-card vault-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <div class="overlay-header">
+          <h2 id="menu-title">VAULT MENU</h2>
+          <button id="menu-close-x" class="icon-btn" type="button" aria-label="Resume">×</button>
+        </div>
+        <button id="menu-resume-btn" class="vault-btn vault-btn-primary full-width" type="button">RESUME DEFENSE</button>
+        <div class="menu-grid">
+          <button id="menu-retry-btn" class="vault-btn vault-btn-secondary" type="button">Try Level Again</button>
+          <button id="menu-quit-btn" class="vault-btn vault-btn-secondary" type="button">Quit to Home</button>
+          <button id="menu-sfx-btn" class="vault-btn vault-btn-secondary" type="button">SFX: On</button>
+          <button id="menu-assist-btn" class="vault-btn vault-btn-secondary" type="button">Assist: Off</button>
+          <button id="menu-howto-btn" class="vault-btn vault-btn-secondary full-span" type="button">How to Play</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- VICTORY ("VAULT SEALED") MODAL -->
+    <div id="victory-modal" class="modal-backdrop" hidden>
+      <section class="victory-card vault-panel" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <button id="victory-close-x" class="icon-btn modal-close" type="button" aria-label="Close">×</button>
+        <h2 id="victory-title">Vault Sealed,<br><span id="victory-player">Sentinel</span>.</h2>
+        <div class="victory-tier-row">
+          <span class="micro-label">SECURITY RANK</span>
+          <span id="victory-tier" class="hud-badge badge-tier">Bastion Defender</span>
+        </div>
+
+        <div class="fact-card">
+          <div class="fact-badge"><span aria-hidden="true">✦</span> CYBER SECURITY TAKEAWAY</div>
+          <p id="victory-fact"></p>
+        </div>
+
+        <div class="breakdown-grid">
+          <div><span>ENTROPY / CRACK</span><strong id="bd-entropy" class="mono">0.0 bits</strong></div>
+          <div><span>BASE + ENTROPY</span><strong id="bd-base" class="mono">400 + 0</strong></div>
+          <div><span>SPEED + CLEAN</span><strong id="bd-speed" class="mono">0 + 100</strong></div>
+          <div><span>TOTAL SCORE</span><strong id="bd-total" class="mono emerald">0</strong></div>
+        </div>
+
+        <div class="victory-actions">
+          <button id="next-player-btn" class="vault-btn vault-btn-primary" type="button">NEXT PLAYER ↗</button>
+          <button id="try-next-btn" class="vault-btn vault-btn-secondary" type="button">TRY MEDIUM 1.5X</button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

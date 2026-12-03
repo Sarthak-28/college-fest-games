@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#060911">
+    <title>Phishing Detective | Threat Inbox Arena</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <canvas id="radar-canvas" class="radar-canvas" aria-hidden="true"></canvas>
+
+    <!-- PRE-GAME ENTRY OVERLAY -->
+    <div id="setup-overlay" class="modal-backdrop">
+      <section class="entry-modal soc-panel" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+        <div class="entry-header">
+          <div class="soc-emblem" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+              <path d="M20 3L34 9V19C34 27.8 28 34.8 20 37C12 34.8 6 27.8 6 19V9L20 3Z" stroke="#00F0FF" stroke-width="2" fill="rgba(0,240,255,0.08)"/>
+              <circle cx="20" cy="19" r="5" stroke="#10B981" stroke-width="2"/>
+              <path d="M24 23L29 28" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow">SOC ARENA // GRADES 8–12</div>
+            <h1 id="entry-title">PHISHING <span>DETECTIVE</span></h1>
+          </div>
+        </div>
+        <p class="entry-intro">Inspect incoming emails, DMs, SMS alerts, and portals. Tag red flags and stop threats before the clock runs out.</p>
+
+        <form id="setup-form" class="setup-form">
+          <label class="field-label" for="player-handle">PLAYER HANDLE <span class="cyan">*</span></label>
+          <input id="player-handle" class="mono-input" name="playerHandle" type="text" maxlength="20"
+            placeholder="Enter analyst handle" autocomplete="off" required>
+
+          <fieldset class="difficulty-field">
+            <legend class="field-label">SELECT SHIFT MODE</legend>
+            <div class="difficulty-grid">
+              <label class="mode-option">
+                <input type="radio" name="difficulty" value="easy" checked>
+                <span class="mode-card mode-easy">
+                  <span class="mode-title">EASY <span>1.0×</span></span>
+                  <span class="mode-detail">6 messages • 01:30 • Standard Threat Triage</span>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="difficulty" value="medium">
+                <span class="mode-card mode-medium">
+                  <span class="mode-title">MEDIUM <span>1.5×</span></span>
+                  <span class="mode-detail">8 messages • 02:00 • Tag Evidence + Zero-Day</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="soc-btn soc-btn-primary full-width start-btn" type="submit">
+            <span>START SHIFT</span><span aria-hidden="true">▶</span>
+          </button>
+        </form>
+
+        <div class="entry-footer">
+          <span>OFFLINE SOC SIMULATION</span>
+          <span>LOCAL STATION LEADERBOARD</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- MAIN SOC CONSOLE -->
+    <div id="soc-shell" class="soc-shell" hidden>
+      <header class="hud-strip soc-panel">
+        <div class="hud-left">
+          <div class="hud-brand">
+            <div class="soc-emblem small" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="24" height="24" fill="none">
+                <path d="M20 3L34 9V19C34 27.8 28 34.8 20 37C12 34.8 6 27.8 6 19V9L20 3Z" stroke="#00F0FF" stroke-width="2.2" fill="rgba(0,240,255,0.08)"/>
+                <circle cx="20" cy="19" r="4.5" stroke="#10B981" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="eyebrow">THREAT INBOX // SOC ARENA</div>
+              <span class="hud-title">PHISHING DETECTIVE</span>
+            </div>
+          </div>
+          <span id="hud-handle" class="handle-pill">Analyst</span>
+          <span id="hud-mode" class="mode-pill cyan-pill">EASY 1.0×</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="telemetry-stat">
+            <span class="micro-label">SHIFT TIME</span>
+            <strong id="hud-timer" class="mono timer-val">01:30</strong>
+          </div>
+          <div class="telemetry-stat">
+            <span class="micro-label">STREAK</span>
+            <strong id="hud-streak" class="mono streak-pill">1× (0)</strong>
+          </div>
+          <div class="telemetry-stat">
+            <span class="micro-label">SCORE</span>
+            <strong id="hud-score" class="mono emerald">0000</strong>
+          </div>
+          <button id="mute-btn" class="soc-btn soc-btn-quiet icon-only" type="button" aria-label="Toggle sound effects" title="Toggle SFX">🔊</button>
+          <button id="lb-toggle-btn" class="soc-btn soc-btn-quiet is-active" type="button" aria-expanded="true" aria-controls="lb-drawer">
+            Leaderboard <span class="toggle-dot" aria-hidden="true"></span>
+          </button>
+          <button id="home-btn" class="soc-btn soc-btn-quiet" type="button" title="Quit shift and return to setup">← Home</button>
+        </div>
+      </header>
+
+      <div id="debrief-banner" class="debrief-banner" hidden role="status" aria-live="polite"></div>
+
+      <main class="arena-grid">
+        <!-- LEFT PANEL: INCOMING THREAT QUEUE -->
+        <aside class="queue-panel soc-panel" aria-labelledby="queue-heading">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">LIVE FEED</div>
+              <h2 id="queue-heading">THREAT QUEUE</h2>
+            </div>
+            <span id="queue-progress" class="mono count-badge">0 / 6</span>
+          </div>
+          <ol id="ticket-list" class="ticket-list"></ol>
+        </aside>
+
+        <!-- CENTERPIECE: FORENSIC MESSAGE INSPECTOR -->
+        <section class="inspector-panel soc-panel" aria-labelledby="inspector-heading">
+          <div class="panel-head">
+            <div class="inspector-meta-top">
+              <span id="msg-ticket-id" class="mono ticket-chip">MSG-01</span>
+              <span id="msg-channel" class="channel-chip">EMAIL</span>
+              <h2 id="inspector-heading" class="sr-only">Forensic Message Inspector</h2>
+            </div>
+            <button id="xray-btn" class="soc-btn soc-btn-xray" type="button" aria-pressed="false">
+              <span aria-hidden="true">⌕</span><span>INSPECT HEADERS (X-RAY)</span>
+            </button>
+          </div>
+
+          <div id="scanner-hint" class="scanner-hint" hidden>
+            <span class="scanner-dot" aria-hidden="true"></span>
+            <span id="scanner-hint-text">FORENSIC SCANNER ACTIVE: Click suspicious headers, links, urgency claims, or attachments to tag red flags before quarantining.</span>
+          </div>
+
+          <div class="message-viewport">
+            <div class="msg-header-box">
+              <div class="msg-sender-row">
+                <div>
+                  <span class="micro-label">FROM</span>
+                  <div class="sender-line">
+                    <strong id="msg-sender-name">Sender</strong>
+                    <span id="msg-sender-addr" class="mono forensic-zone" data-zone="sender"></span>
+                  </div>
+                </div>
+                <span id="msg-timestamp" class="mono micro-muted">Just now</span>
+              </div>
+
+              <div class="msg-subject-row">
+                <span class="micro-label">SUBJECT / CONTEXT</span>
+                <div id="msg-subject" class="msg-subject"></div>
+              </div>
+
+              <div id="raw-headers" class="raw-headers" hidden>
+                <div class="raw-header-grid">
+                  <div>
+                    <span class="micro-label">REPLY-TO / RETURN-PATH</span>
+                    <span id="hdr-replyto" class="mono forensic-zone" data-zone="header"></span>
+                  </div>
+                  <div>
+                    <span class="micro-label">SPF / DKIM AUTH</span>
+                    <span id="hdr-spf" class="mono forensic-zone" data-zone="auth"></span>
+                  </div>
+                  <div>
+                    <span class="micro-label">DOMAIN AGE</span>
+                    <span id="hdr-age" class="mono forensic-zone" data-zone="domainAge"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="msg-urgency-wrap" class="msg-urgency-wrap" hidden>
+              <div id="msg-urgency" class="msg-urgency forensic-zone" data-zone="urgency"></div>
+            </div>
+
+            <div id="msg-body" class="msg-body"></div>
+
+            <div id="msg-attachments-wrap" class="msg-attachments-wrap" hidden>
+              <span class="micro-label">ATTACHMENTS</span>
+              <div id="msg-attachments" class="msg-attachments"></div>
+            </div>
+
+            <div id="tagged-bar" class="tagged-bar" hidden>
+              <span class="micro-label">EVIDENCE TAGGED:</span>
+              <div id="tagged-chips" class="tagged-chips"></div>
+            </div>
+          </div>
+
+          <div class="tactical-actions">
+            <button id="btn-safe" class="soc-btn action-safe" type="button">
+              <span aria-hidden="true">✓</span><span>VERIFY SAFE</span>
+            </button>
+            <button id="btn-phish" class="soc-btn action-phish" type="button">
+              <span aria-hidden="true">⚠</span><span>QUARANTINE PHISH</span>
+            </button>
+          </div>
+          <p id="action-warning" class="action-warning" role="alert" hidden></p>
+        </section>
+
+        <!-- RIGHT DRAWER: ESPORTS LEADERBOARD -->
+        <aside id="lb-drawer" class="lb-panel soc-panel" aria-labelledby="lb-heading">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">STATION RECORDS</div>
+              <h2 id="lb-heading">TOP ANALYSTS</h2>
+            </div>
+            <button id="lb-close-btn" class="icon-btn" type="button" aria-label="Close leaderboard">×</button>
+          </div>
+          <div class="lb-cols" aria-hidden="true"><span>RANK / ANALYST</span><span>ACC / SCORE</span></div>
+          <ol id="lb-list" class="lb-list"></ol>
+        </aside>
+      </main>
+    </div>
+
+    <!-- URL PREVIEW TOOLTIP -->
+    <div id="url-tooltip" class="url-tooltip mono" hidden role="tooltip"></div>
+
+    <!-- POST-SHIFT SOC REPORT MODAL -->
+    <div id="report-modal" class="modal-backdrop" hidden>
+      <section class="report-card soc-panel" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <button id="report-close-x" class="icon-btn modal-close" type="button" aria-label="Close report">×</button>
+        <h2 id="report-title">Shift Complete,<br><span id="report-handle">Analyst</span>.</h2>
+        <div class="report-tier-row">
+          <span class="micro-label">SOC RANK</span>
+          <span id="report-tier" class="mode-pill emerald-pill">Threat Hunter</span>
+        </div>
+
+        <div class="report-stats">
+          <div><span>FINAL SCORE</span><strong id="rep-score" class="mono emerald">0</strong></div>
+          <div><span>ACCURACY</span><strong id="rep-accuracy" class="mono">0%</strong></div>
+          <div><span>MAX STREAK</span><strong id="rep-streak" class="mono">0</strong></div>
+          <div><span>RANK</span><strong id="rep-rank" class="mono">#1</strong></div>
+        </div>
+
+        <div class="golden-rules-box">
+          <div class="rules-heading"><span aria-hidden="true">✦</span> TOP 4 ANTI-PHISHING GOLDEN RULES</div>
+          <ul class="golden-rules-list">
+            <li><strong>Inspect the Root Domain:</strong> Look right before the first <code>/</code> — <code>login.microsoft.com.verify-account.net</code> belongs to <code>verify-account.net</code>, not Microsoft.</li>
+            <li><strong>Never Trust Urgent Lock/OTP Threats:</strong> Real banks and schools never ask for your password, PIN, or OTP via urgent links.</li>
+            <li><strong>Verify Double File Extensions:</strong> Files like <code>Invoice_2026.pdf.exe</code> or <code>.xlsm</code> run malicious code, not harmless PDFs.</li>
+            <li><strong>Use App-Based 2FA or Hardware Keys:</strong> Authenticator apps and security keys block phishers even if a password leaks.</li>
+          </ul>
+        </div>
+
+        <div id="missed-section" class="missed-section">
+          <div class="micro-label">MISSED THREAT REVIEW</div>
+          <div id="missed-list" class="missed-list"></div>
+        </div>
+
+        <button id="next-analyst-btn" class="soc-btn soc-btn-primary full-width" type="button">
+          <span>PLAY AGAIN / NEXT ANALYST</span><span aria-hidden="true">↗</span>
+        </button>
+      </section>
+    </div>
+  </body>
+</html>

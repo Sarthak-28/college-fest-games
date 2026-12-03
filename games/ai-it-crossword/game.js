@@ -1,54 +1,55 @@
 "use strict";
 
+const PUZZLE_DURATION_SECONDS = 300;
+
 const PUZZLES = {
   easy: {
-    size: 10,
+    size: 11,
     entries: [
-      { answer: "ROBOTICS", direction: "across", row: 5, col: 1, clue: "The branch of technology that designs and builds programmable machines." },
-      { answer: "BINARY", direction: "down", row: 4, col: 6, clue: "A number system that uses only 0 and 1." },
-      { answer: "PYTHON", direction: "down", row: 1, col: 2, clue: "A popular programming language named after a comedy group." },
-      { answer: "SERVER", direction: "down", row: 3, col: 1, clue: "A computer that provides data or services to other computers." },
-      { answer: "ROUTER", direction: "down", row: 2, col: 5, clue: "A device that directs data between networks." },
-      { answer: "CLOUD", direction: "down", row: 3, col: 4, clue: "A way to store and use computing services over the internet." },
-      { answer: "PIXEL", direction: "across", row: 1, col: 2, clue: "The smallest addressable unit of a digital image." },
-      { answer: "CACHE", direction: "down", row: 5, col: 7, clue: "A small, fast storage area that keeps frequently used data nearby." }
+      { answer: "SMARTPHONE", direction: "across", row: 5, col: 0, clue: "A pocket touchscreen phone you use for calling, messaging, and apps." },
+      { answer: "KEYBOARD", direction: "across", row: 1, col: 3, clue: "The panel of letter, number, and symbol keys used to type on a computer." },
+      { answer: "WIFI", direction: "across", row: 3, col: 3, clue: "Wireless connection that lets your phone or laptop get online without cables." },
+      { answer: "LAPTOP", direction: "across", row: 10, col: 1, clue: "A portable, foldable computer with a built-in screen and keyboard." },
+      { answer: "PRINTER", direction: "down", row: 0, col: 9, clue: "A machine that prints documents or photos from your computer onto paper." },
+      { answer: "INTERNET", direction: "down", row: 3, col: 4, clue: "The worldwide network that connects websites, videos, and online apps." },
+      { answer: "MOUSE", direction: "down", row: 4, col: 7, clue: "A small hand-held device you move and click to control the pointer on screen." },
+      { answer: "EMAIL", direction: "down", row: 4, col: 1, clue: "Digital mail sent from one inbox to another over the internet." }
     ]
   },
   medium: {
     size: 12,
     entries: [
-      { answer: "ENCRYPTION", direction: "across", row: 6, col: 1, clue: "The process of transforming information so only authorized people can read it." },
-      { answer: "ALGORITHM", direction: "down", row: 2, col: 4, clue: "A finite set of steps used to solve a problem or complete a task." },
-      { answer: "BANDWIDTH", direction: "down", row: 1, col: 8, clue: "The maximum data-carrying capacity of a network connection." },
-      { answer: "FIREWALL", direction: "down", row: 3, col: 1, clue: "A security system that filters network traffic using rules." },
-      { answer: "COMPILER", direction: "down", row: 3, col: 6, clue: "A program that translates source code into another form a computer can run." },
-      { answer: "PROTOCOL", direction: "down", row: 1, col: 3, clue: "A shared set of rules that lets devices communicate." },
-      { answer: "LATENCY", direction: "down", row: 2, col: 2, clue: "The delay between sending data and receiving a response." },
-      { answer: "DATASET", direction: "down", row: 4, col: 7, clue: "An organized collection of data used for analysis or machine learning." },
-      { answer: "NEURAL", direction: "down", row: 6, col: 10, clue: "Relating to a computing model inspired by connected brain cells." },
-      { answer: "KERNEL", direction: "across", row: 11, col: 5, clue: "The central part of an operating system that manages hardware and software." }
+      { answer: "DATASET", direction: "across", row: 0, col: 1, clue: "A collection of examples used to train and test an AI model." },
+      { answer: "BINARY", direction: "across", row: 2, col: 1, clue: "The computer number system made up of only 0s and 1s." },
+      { answer: "ALGORITHM", direction: "across", row: 5, col: 1, clue: "Step-by-step rules a computer follows to solve a problem or sort feeds." },
+      { answer: "CHATBOT", direction: "across", row: 7, col: 3, clue: "An AI assistant you can message or ask questions to (like ChatGPT or Gemini)." },
+      { answer: "ROBOTICS", direction: "across", row: 9, col: 0, clue: "The tech field focused on building and programming smart machines." },
+      { answer: "SERVER", direction: "down", row: 0, col: 5, clue: "A powerful computer that hosts websites and sends data to other devices." },
+      { answer: "PROMPT", direction: "down", row: 2, col: 9, clue: "The question or instruction you type to tell an AI what to generate." },
+      { answer: "DATABASE", direction: "down", row: 3, col: 7, clue: "An organized system for storing records like usernames, scores, or grades." },
+      { answer: "PASSWORD", direction: "down", row: 4, col: 1, clue: "A secret mix of letters and symbols used to lock and protect an account." },
+      { answer: "CLOUD", direction: "down", row: 7, col: 3, clue: "Online storage (like Google Drive) where files are saved over the internet." }
     ]
   }
 };
 
 const FACTS = [
-  "The first computer bug was an actual moth found in a relay of the Harvard Mark II in 1947.",
-  "The word “robot” comes from the Czech word “robota,” meaning forced labor.",
-  "A modern smartphone can perform billions of calculations each second.",
-  "The first webcam watched a coffee pot at the University of Cambridge so researchers could check whether it was empty.",
-  "The World Wide Web was proposed by Tim Berners-Lee in 1989 while he worked at CERN.",
-  "A byte is commonly made of 8 bits, and each bit stores a 0 or a 1.",
-  "The first known computer programmer was Ada Lovelace, who wrote an algorithm for Charles Babbage’s proposed machine.",
-  "GPS works by comparing timing signals from several satellites.",
-  "Machine learning systems find patterns in examples; they do not learn exactly like people do.",
-  "The QWERTY keyboard layout was designed for early typewriters, long before computer keyboards.",
-  "A neural network is inspired by the connected structure of neurons, but its artificial units are much simpler.",
-  "The first gigabyte hard drive, released in 1980, weighed about as much as a refrigerator.",
-  "The “@” symbol was chosen for email addresses by Ray Tomlinson in 1971.",
-  "An algorithm is a precise sequence of steps; recipes and sorting instructions can both be algorithms.",
-  "The first computer mouse was made of wood and had one button.",
-  "The Linux kernel, first released in 1991, is used in systems ranging from phones to supercomputers.",
-  "A QR code can still be read when part of it is damaged because it includes error-correction data."
+  "Your smartphone has millions of times more computing power than the NASA computers that landed astronauts on the Moon in 1969.",
+  "The first computer “bug” was a real moth found stuck inside a giant computer in 1947 — engineers taped it into their logbook!",
+  "Every time you search on Google or scroll a feed, AI algorithms sort through millions of options in less than a second.",
+  "Every photo, song, and video game on your phone is stored as billions of tiny 0s and 1s called bits.",
+  "The very first computer mouse, built in 1964, was carved out of wood and had only one button.",
+  "You can still scan a slightly scratched QR code because extra backup data is hidden right inside the black-and-white squares.",
+  "The word “robot” comes from the Czech word “robota,” meaning hard work — it first appeared in a sci-fi play in 1920.",
+  "The first webcam was invented at Cambridge University just so scientists could check if the office coffee pot was empty without walking over.",
+  "AI doesn't think like a human brain — it learns by spotting patterns across millions of example photos, words, and sounds.",
+  "In 1980, a 1 GB hard drive weighed about 250 kg (like a fridge) and cost $40,000 — today a tiny SD card holds hundreds of times more.",
+  "The “@” symbol in email addresses was chosen in 1971 to separate your username from your computer's network name.",
+  "Your screen mixes just three tiny dots of light — red, green, and blue (RGB) — inside every pixel to create over 16 million colors.",
+  "Phone GPS finds your exact spot on Earth by timing radio signals sent from at least four satellites orbiting in space.",
+  "The very first video uploaded to YouTube was just 18 seconds long, filmed at a zoo in 2005.",
+  "Long passphrase-style passwords are way harder for hackers to crack than short ones full of random symbols.",
+  "Modern graphics cards (GPUs) were designed for fast 3D gaming, and that same speed now powers AI models like ChatGPT and Gemini."
 ];
 
 const STORAGE_KEY = "collegeFest.aiItCrossword.leaderboard.v1";
@@ -69,10 +70,14 @@ const elements = {
   timer: document.querySelector("#timer"),
   score: document.querySelector("#score"),
   progress: document.querySelector("#progress-label"),
+  activeClueTag: document.querySelector("#active-clue-tag"),
+  activeClueText: document.querySelector("#active-clue-text"),
   message: document.querySelector("#live-message"),
+  leaderboardToggle: document.querySelector("#leaderboard-toggle"),
   leaderboardPanel: document.querySelector("#leaderboard-panel"),
   leaderboardList: document.querySelector("#leaderboard-list"),
-  victory: document.querySelector("#victory-modal")
+  victory: document.querySelector("#victory-modal"),
+  victoryCard: document.querySelector(".victory-card")
 };
 
 let playerName = "";
@@ -80,7 +85,8 @@ let mode = "easy";
 let puzzle = null;
 let cellElements = new Map();
 let activeEntry = null;
-let elapsedSeconds = 0;
+let secondsRemaining = PUZZLE_DURATION_SECONDS;
+let timerDeadline = 0;
 let hintsUsed = 0;
 let timerHandle = null;
 let gameFinished = false;
@@ -171,24 +177,32 @@ function createGrid() {
 
 }
 
+function shuffle(items) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+  }
+  return copy;
+}
+
 function createClues() {
-  const across = puzzle.entries.filter((entry) => entry.direction === "across");
-  const down = puzzle.entries.filter((entry) => entry.direction === "down");
+  const byNumber = (a, b) => puzzle.entryNumbers.get(a.id) - puzzle.entryNumbers.get(b.id);
+  const across = puzzle.entries.filter((entry) => entry.direction === "across").sort(byNumber);
+  const down = puzzle.entries.filter((entry) => entry.direction === "down").sort(byNumber);
   elements.acrossCount.textContent = String(across.length).padStart(2, "0");
   elements.downCount.textContent = String(down.length).padStart(2, "0");
   elements.acrossClues.replaceChildren(...across.map(createClueItem));
   elements.downClues.replaceChildren(...down.map(createClueItem));
 
   elements.wordBank.replaceChildren();
-  elements.wordBankSection.hidden = mode !== "easy";
-  if (mode === "easy") {
-    for (const entry of puzzle.entries) {
-      const pill = document.createElement("span");
-      pill.className = "word-pill";
-      pill.dataset.entryId = entry.id;
-      pill.textContent = entry.answer;
-      elements.wordBank.append(pill);
-    }
+  elements.wordBankSection.hidden = false;
+  for (const entry of shuffle(puzzle.entries)) {
+    const pill = document.createElement("span");
+    pill.className = "word-pill";
+    pill.dataset.entryId = entry.id;
+    pill.textContent = entry.answer;
+    elements.wordBank.append(pill);
   }
 }
 
@@ -203,6 +217,10 @@ function createClueItem(entry) {
   number.textContent = String(puzzle.entryNumbers.get(entry.id));
   const clue = document.createElement("span");
   clue.textContent = entry.clue;
+  const length = document.createElement("span");
+  length.className = "clue-length";
+  length.textContent = `(${entry.answer.length})`;
+  clue.append(length);
   button.append(number, clue);
   button.addEventListener("click", () => selectEntry(entry, true));
   item.append(button);
@@ -223,15 +241,28 @@ function completedEntries() {
 }
 
 function calculateScore(correctCount = completedEntries().length) {
-  const speedBonus = Math.max(0, 300 - 2 * elapsedSeconds);
-  const unmultiplied = 100 * correctCount + speedBonus - 25 * hintsUsed;
+  const totalEntries = puzzle ? puzzle.entries.length : 0;
+  const progressRatio = totalEntries ? correctCount / totalEntries : 0;
+  const timeBonus = Math.round(2 * secondsRemaining * progressRatio);
+  const unmultiplied = 100 * correctCount + timeBonus - 25 * hintsUsed;
   return Math.max(0, Math.floor(unmultiplied * (mode === "medium" ? 1.5 : 1)));
 }
 
-function updateTelemetry() {
-  elements.timer.textContent = formatTime(elapsedSeconds);
+function updateTimer() {
+  secondsRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+  elements.timer.textContent = formatTime(secondsRemaining);
+  elements.timer.classList.toggle("warning", secondsRemaining <= 60 && secondsRemaining > 15);
+  elements.timer.classList.toggle("critical", secondsRemaining <= 15);
   elements.score.textContent = String(calculateScore()).padStart(4, "0");
+  if (secondsRemaining <= 0 && !gameFinished) finishGame(false);
+}
+
+function updateTelemetry() {
+  elements.timer.textContent = formatTime(secondsRemaining);
+  elements.timer.classList.toggle("warning", secondsRemaining <= 60 && secondsRemaining > 15);
+  elements.timer.classList.toggle("critical", secondsRemaining <= 15);
   const correctCount = completedEntries().length;
+  elements.score.textContent = String(calculateScore(correctCount)).padStart(4, "0");
   elements.progress.textContent = `${correctCount} / ${puzzle.entries.length} SOLVED`;
   for (const entry of puzzle.entries) {
     const correct = entryCells(entry).every(({ row, col, letter }) => cellElements.get(cellKey(row, col)).input.value === letter);
@@ -269,6 +300,8 @@ function selectEntry(entry, focus = false) {
   document.querySelectorAll(".clue-button").forEach((button) => {
     button.classList.toggle("selected", button.dataset.entryId === entry.id);
   });
+  elements.activeClueTag.textContent = `${puzzle.entryNumbers.get(entry.id)} ${entry.direction.toUpperCase()} · ${entry.answer.length} LETTERS`;
+  elements.activeClueText.textContent = entry.clue;
   if (focus) {
     const firstEmpty = entryCells(entry).find(({ row, col }) => !cellElements.get(cellKey(row, col)).input.value);
     const first = firstEmpty || entryCells(entry)[0];
@@ -308,6 +341,7 @@ function moveWithinEntry(input, delta) {
 }
 
 function onGridInput(event) {
+  if (gameFinished) return;
   const input = event.target.closest(".grid-input");
   if (!input) return;
   const value = input.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 1);
@@ -315,7 +349,7 @@ function onGridInput(event) {
   answersChecked = false;
   updateTelemetry();
   if (value) moveWithinEntry(input, 1);
-  if (completedEntries().length === puzzle.entries.length) finishGame();
+  if (completedEntries().length === puzzle.entries.length) finishGame(true);
 }
 
 function onGridKeydown(event) {
@@ -355,20 +389,22 @@ function onGridKeydown(event) {
 }
 
 function checkAnswers() {
+  if (gameFinished) return;
   answersChecked = true;
   const correct = completedEntries().length;
   updateTelemetry();
   if (correct === puzzle.entries.length) {
-    finishGame();
+    finishGame(true);
     return;
   }
   const incorrect = [...cellElements.values()].filter(({ input, data }) => input.value && input.value !== data.letter).length;
   elements.message.textContent = incorrect
     ? `${correct} of ${puzzle.entries.length} words are correct. Incorrect letters are marked in red.`
-    : `${correct} of ${puzzle.entries.length} words are complete. Keep going.`;
+    : `${correct} of ${puzzle.entries.length} words are complete. Keep going!`;
 }
 
 function revealHint() {
+  if (gameFinished) return;
   if (!activeEntry) {
     elements.message.textContent = "Select an Across or Down clue before asking for a hint.";
     return;
@@ -389,13 +425,14 @@ function revealHint() {
   updateTelemetry();
   focusCell(hint.row, hint.col);
   elements.message.textContent = `Hint revealed at row ${hint.row + 1}, column ${hint.col + 1}. −25 points.`;
-  if (completedEntries().length === puzzle.entries.length) finishGame();
+  if (completedEntries().length === puzzle.entries.length) finishGame(true);
 }
 
 function resetBoard() {
+  if (gameFinished) return;
   for (const { input } of cellElements.values()) input.value = "";
   answersChecked = false;
-  elements.message.textContent = "Board cleared. Timer and hint penalties continue.";
+  elements.message.textContent = "Board cleared. Countdown and hint penalties continue.";
   updateTelemetry();
   if (activeEntry) selectEntry(activeEntry, true);
 }
@@ -406,10 +443,20 @@ function readLeaderboard() {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) throw new TypeError("Leaderboard data is not a list.");
-    return parsed.filter((record) =>
-      record && typeof record.name === "string" && Number.isFinite(record.score) &&
-      Number.isFinite(record.seconds) && typeof record.mode === "string"
-    );
+    return parsed
+      .filter((record) =>
+        record && typeof record.name === "string" && Number.isFinite(record.score) &&
+        typeof record.mode === "string" &&
+        (Number.isFinite(record.timeRemaining) || Number.isFinite(record.seconds))
+      )
+      .map((record) => ({
+        name: record.name,
+        mode: record.mode,
+        score: record.score,
+        timeRemaining: Number.isFinite(record.timeRemaining)
+          ? record.timeRemaining
+          : Math.max(0, PUZZLE_DURATION_SECONDS - record.seconds)
+      }));
   } catch (error) {
     console.error("Could not read the crossword leaderboard.", error);
     elements.message.textContent = "Saved leaderboard data could not be read. New results can still be played.";
@@ -417,9 +464,12 @@ function readLeaderboard() {
   }
 }
 
+function compareRecords(a, b) {
+  return b.score - a.score || b.timeRemaining - a.timeRemaining || a.name.localeCompare(b.name);
+}
+
 function saveLeaderboard(record) {
-  const records = [...readLeaderboard(), record];
-  records.sort((a, b) => b.score - a.score || a.seconds - b.seconds || a.name.localeCompare(b.name));
+  const records = [...readLeaderboard(), record].sort(compareRecords);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
   } catch (error) {
@@ -430,7 +480,7 @@ function saveLeaderboard(record) {
 }
 
 function renderLeaderboard() {
-  const records = readLeaderboard().sort((a, b) => b.score - a.score || a.seconds - b.seconds || a.name.localeCompare(b.name)).slice(0, 10);
+  const records = readLeaderboard().sort(compareRecords).slice(0, 10);
   elements.leaderboardList.replaceChildren();
   if (!records.length) {
     const empty = document.createElement("li");
@@ -460,7 +510,7 @@ function renderLeaderboard() {
     const score = document.createElement("strong");
     score.textContent = String(record.score);
     const time = document.createElement("span");
-    time.textContent = formatTime(record.seconds);
+    time.textContent = formatTime(record.timeRemaining);
     result.append(score, time);
     row.append(person, result);
     elements.leaderboardList.append(row);
@@ -488,22 +538,42 @@ function playVictorySound() {
   window.setTimeout(() => context.close(), 700);
 }
 
-function finishGame() {
+function setLeaderboardOpen(open) {
+  elements.leaderboardPanel.hidden = !open;
+  elements.leaderboardToggle.setAttribute("aria-expanded", String(open));
+  elements.leaderboardToggle.classList.toggle("is-active", open);
+  if (open) renderLeaderboard();
+}
+
+function finishGame(won = true) {
   if (gameFinished) return;
   gameFinished = true;
   window.clearInterval(timerHandle);
-  const finalScore = calculateScore(puzzle.entries.length);
-  const record = { name: playerName, mode, seconds: elapsedSeconds, score: finalScore };
-  const rank = saveLeaderboard(record);
+  for (const { input } of cellElements.values()) input.disabled = true;
+
+  const solvedCount = completedEntries().length;
+  const finalScore = calculateScore(solvedCount);
+  let rank = null;
+  if (won) {
+    const record = { name: playerName, mode, timeRemaining: secondsRemaining, score: finalScore };
+    rank = saveLeaderboard(record);
+    playVictorySound();
+  }
+
+  elements.victoryCard.classList.toggle("loss", !won);
+  const title = document.querySelector("#victory-title");
+  title.firstChild.textContent = won ? "Brilliant work," : "Time's up,";
   document.querySelector("#victory-player").textContent = playerName;
+
   document.querySelector("#final-score").textContent = String(finalScore);
-  document.querySelector("#final-time").textContent = formatTime(elapsedSeconds);
-  document.querySelector("#final-rank").textContent = `#${rank}`;
+  document.querySelector("#final-time").textContent = formatTime(secondsRemaining);
+  document.querySelector("#final-rank-label").textContent = won ? "LEADERBOARD" : "WORDS SOLVED";
+  document.querySelector("#final-rank").textContent = rank ? `#${rank}` : `${solvedCount} / ${puzzle.entries.length}`;
+  document.querySelector("#fact-card").hidden = false;
   document.querySelector("#fact-text").textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
   renderLeaderboard();
   elements.victory.hidden = false;
   document.querySelector("#victory-close").focus();
-  playVictorySound();
 }
 
 function startGame(event) {
@@ -517,7 +587,8 @@ function startGame(event) {
   mode = String(formData.get("difficulty") || "easy");
   if (!Object.hasOwn(PUZZLES, mode)) throw new Error(`Unsupported difficulty: ${mode}`);
   puzzle = buildPuzzle(mode);
-  elapsedSeconds = 0;
+  secondsRemaining = PUZZLE_DURATION_SECONDS;
+  timerDeadline = Date.now() + PUZZLE_DURATION_SECONDS * 1000;
   hintsUsed = 0;
   gameFinished = false;
   answersChecked = false;
@@ -529,18 +600,20 @@ function startGame(event) {
   elements.message.textContent = "";
   createGrid();
   createClues();
-  selectEntry(puzzle.entries.find((entry) => entry.direction === "across") || puzzle.entries[0]);
+  const firstEntry = puzzle.entries.find((entry) => entry.direction === "across") || puzzle.entries[0];
+  selectEntry(firstEntry);
   for (const { input } of cellElements.values()) input.disabled = false;
-  renderLeaderboard();
+  setLeaderboardOpen(true);
   updateTelemetry();
-  timerHandle = window.setInterval(() => {
-    elapsedSeconds += 1;
-    updateTelemetry();
-  }, 1000);
+  window.clearInterval(timerHandle);
+  timerHandle = window.setInterval(updateTimer, 200);
 }
 
 function returnToSetup() {
   window.clearInterval(timerHandle);
+  gameFinished = false;
+  activeEntry = null;
+  elements.message.textContent = "";
   elements.victory.hidden = true;
   elements.game.hidden = true;
   elements.setup.hidden = false;
@@ -555,20 +628,17 @@ elements.grid.addEventListener("keydown", onGridKeydown);
 document.querySelector("#check-button").addEventListener("click", checkAnswers);
 document.querySelector("#hint-button").addEventListener("click", revealHint);
 document.querySelector("#reset-button").addEventListener("click", resetBoard);
-document.querySelector("#leaderboard-toggle").addEventListener("click", () => {
-  const expanded = !elements.leaderboardPanel.hidden;
-  elements.leaderboardPanel.hidden = expanded;
-  document.querySelector("#leaderboard-toggle").setAttribute("aria-expanded", String(!expanded));
-  renderLeaderboard();
+elements.leaderboardToggle.addEventListener("click", () => {
+  setLeaderboardOpen(elements.leaderboardPanel.hidden);
 });
 document.querySelector("#leaderboard-close").addEventListener("click", () => {
-  elements.leaderboardPanel.hidden = true;
-  document.querySelector("#leaderboard-toggle").setAttribute("aria-expanded", "false");
+  setLeaderboardOpen(false);
 });
 document.querySelector("#victory-close").addEventListener("click", () => {
   elements.victory.hidden = true;
 });
 document.querySelector("#next-student").addEventListener("click", returnToSetup);
+document.querySelector("#home-button").addEventListener("click", returnToSetup);
 elements.victory.addEventListener("click", (event) => {
   if (event.target === elements.victory) elements.victory.hidden = true;
 });
